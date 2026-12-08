@@ -93,7 +93,7 @@ flowchart TD
 
 See [architecture notes](docs/ARCHITECTURE.md) for design choices and limitations.
 
-## API
+### API
 
 | Method | Endpoint | Purpose |
 |---|---|---|
