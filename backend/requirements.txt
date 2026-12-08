@@ -1,0 +1,7 @@
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+httpx>=0.27,<1
+pydantic>=2.10,<3
+PyJWT>=2.10,<3
+argon2-cffi>=23.1,<26
+langgraph>=0.2.60,<2
