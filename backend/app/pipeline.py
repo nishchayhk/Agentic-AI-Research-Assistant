@@ -71,3 +71,4 @@ async def research(topic,depth,provider,progress,demo=False):
     for name,fn in [('plan',plan),('collect',collect),('analyze',analyze),('write',write)]: graph.add_node(name,fn)
     for a,b in [(START,'plan'),('plan','collect'),('collect','analyze'),('analyze','write'),('write',END)]: graph.add_edge(a,b)
     return (await graph.compile().ainvoke(initial))['result']
+    
