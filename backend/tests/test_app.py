@@ -27,7 +27,9 @@ def test_full_research_flow(tmp_path):
         assert len(detail['result']['sources'])==3
         assert detail['result']['sections'][0]['source_ids']==['S1','S2']
         report=c.get('/api/research/'+jid+'/export',headers=auth)
-        assert report.status_code==200 and 'DEMO' in report.text and '[S1]' in report.text
+        assert report.status_code==200
+        assert 'DEMO' in report.text
+        assert '[S1]' in report.text
         assert len(c.get('/api/research',headers=auth).json())==1
         assert c.delete('/api/research/'+jid,headers=auth).status_code==204
         assert c.get('/api/research/'+jid,headers=auth).status_code==404

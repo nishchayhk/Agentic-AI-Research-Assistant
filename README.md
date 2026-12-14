@@ -70,6 +70,7 @@ npm install
 npm run dev
 ```
 
+
 Open http://localhost:5173. Vite proxies API requests to the backend. For live development, start only SearXNG from the root (`docker compose --profile live up -d searxng`), run Ollama locally, and set backend process environment `DEMO_MODE=false`, `OLLAMA_URL=http://localhost:11434`, `SEARXNG_URL=http://localhost:8080`. The Python app reads process environment variables, not the root `.env` file automatically.
 
 ## Architecture
