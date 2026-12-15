@@ -56,6 +56,7 @@ def test_citations_and_urls():
     assert safe_url('https://user:pass@example.com') is None
     assert safe_url('https://example.com/a#b')=='https://example.com/a'
     assert cited_items([{'text':'bad','source_ids':['S99']},{'text':'good','source_ids':['S1','S99','S1']}],{'S1'})==[{'text':'good','source_ids':['S1']}]
+    assert cited_items([{'text':'no ids','source_ids':[]}],{'S1'})==[]
 
 
 def test_provider_failure(tmp_path):
