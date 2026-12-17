@@ -10,10 +10,17 @@ class ProviderError(Exception):
 
 def safe_url(value):
     try:
-        p = urlsplit(value)
-        if p.scheme not in ("http", "https") or not p.hostname or p.username or p.password:
+        parsed = urlsplit(value)
+        if (
+            parsed.scheme not in ("http", "https")
+            or not parsed.hostname
+            or parsed.username
+            or parsed.password
+        ):
             return None
-        return urlunsplit((p.scheme, p.netloc, p.path, p.query, ""))
+        return urlunsplit(
+            (parsed.scheme, parsed.netloc, parsed.path, parsed.query, "")
+        )
     except (ValueError, TypeError, AttributeError):
         return None
 
@@ -23,24 +30,29 @@ class Providers:
         self.settings = settings
 
     async def search(self, query):
-        async with httpx.AsyncClient(timeout=25, follow_redirects=False, trust_env=False) as client:
+        async with httpx.AsyncClient(
+            timeout=25,
+            follow_redirects=False,
+            trust_env=False,
+        ) as client:
             try:
-                r = await client.get(
+                response = await client.get(
                     self.settings.search.rstrip("/") + "/search",
                     params={"q": query, "format": "json", "language": "en"},
                 )
-                r.raise_for_status()
-                data = r.json()
+                response.raise_for_status()
+                data = response.json()
             except (httpx.HTTPError, ValueError) as e:
                 raise ProviderError(
                     "Search unavailable. Check SearXNG and JSON format configuration."
                 ) from e
-        out = []
+
+        results = []
         for item in data.get("results", [])[:10]:
             url = safe_url(item.get("url", ""))
             snippet = str(item.get("content") or "").strip()[:1200]
             if url and snippet:
-                out.append(
+                results.append(
                     {
                         "url": url,
                         "title": str(item.get("title") or url)[:250],
@@ -48,26 +60,36 @@ class Providers:
                         "query": query,
                     }
                 )
-        return out
+        return results
 
     async def llm(self, system, payload):
-        async with httpx.AsyncClient(timeout=httpx.Timeout(180, connect=10), trust_env=False) as client:
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(180, connect=10),
+            trust_env=False,
+        ) as client:
             try:
-                r = await client.post(
+                response = await client.post(
                     self.settings.ollama.rstrip("/") + "/api/chat",
                     json={
                         "model": self.settings.model,
                         "stream": False,
                         "format": "json",
-                        "options": {"temperature": 0.2, "num_predict": 1800, "num_ctx": 8192},
+                        "options": {
+                            "temperature": 0.2,
+                            "num_predict": 1800,
+                            "num_ctx": 8192,
+                        },
                         "messages": [
                             {"role": "system", "content": system},
-                            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+                            {
+                                "role": "user",
+                                "content": json.dumps(payload, ensure_ascii=False),
+                            },
                         ],
                     },
                 )
-                r.raise_for_status()
-                data = json.loads(r.json()["message"]["content"])
+                response.raise_for_status()
+                data = json.loads(response.json()["message"]["content"])
                 if not isinstance(data, dict):
                     raise ValueError("not an object")
                 return data
@@ -107,7 +129,10 @@ class DemoProviders:
             return {
                 "findings": [
                     {
-                        "text": "This is a synthetic demonstration finding, not a factual claim.",
+                        "text": (
+                            "This is a synthetic demonstration finding, "
+                            "not a factual claim."
+                        ),
                         "source_ids": ["S1", "S2"],
                     }
                 ],
